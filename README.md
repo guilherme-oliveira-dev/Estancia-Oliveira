@@ -65,7 +65,22 @@ scripts/setup.js     instalação e migração
 uploads/             fotos e vídeos enviados pelo painel (não vão para o Git)
 ```
 
-## Publicar na internet
+## Publicar no Railway (recomendado)
+
+O repositório já vem com `railway.json`. O Railway roda `npm run setup && npm start` sozinho a cada deploy.
+
+1. Em railway.com: **New Project → Deploy from GitHub repo →** Estancia-Oliveira
+2. **+ Create → Database → MySQL**
+3. No serviço do site, aba **Variables**, adicione:
+   - `MYSQL_URL` = `${{MySQL.MYSQL_URL}}` (o Railway completa sozinho)
+   - `SESSION_SECRET` = um texto aleatório com 32+ caracteres
+   - `ADMIN_EMAIL` e `ADMIN_SENHA` = o login do painel
+4. Aba **Settings → Volumes**: crie um volume montado em `/app/uploads` (é onde ficam as fotos)
+5. **Settings → Networking → Generate Domain**
+
+O endereço do site é detectado sozinho, sem precisar de `SITE_URL`.
+
+## Publicar em outra hospedagem
 
 1. Contrate uma hospedagem com Node.js e MySQL (Railway, Render + banco gerenciado, ou uma VPS)
 2. Configure as variáveis do `.env` no painel da hospedagem, com `NODE_ENV=production`, `SITE_URL=https://seudominio.com.br` e um `SESSION_SECRET` forte
