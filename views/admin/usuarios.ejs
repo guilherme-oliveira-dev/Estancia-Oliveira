@@ -1,0 +1,42 @@
+<%- include('../partials/admin-topo') %>
+<div class="adm-cabecalho"><h1>Usuários do painel</h1></div>
+<div class="grade-2">
+  <section class="caixa">
+    <h2>Usuários</h2>
+    <ul class="lista-adm">
+      <% for (const u of lista) { %>
+        <li>
+          <div class="info"><strong><%= u.nome %></strong><small><%= u.email %></small></div>
+          <% if (u.id === usuario.id) { %><span class="etiqueta">Você</span><% } else { %>
+            <form method="post" action="/admin/usuarios/<%= u.id %>/excluir" data-confirmar="Excluir o usuário <%= u.nome %>?">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-perigo" type="submit">Excluir</button>
+            </form>
+          <% } %>
+        </li>
+      <% } %>
+    </ul>
+  </section>
+  <div>
+    <section class="caixa">
+      <h2>Adicionar usuário</h2>
+      <form method="post" action="/admin/usuarios">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="campo"><label for="un">Nome</label><input id="un" name="nome" required></div>
+        <div class="campo"><label for="ue">E-mail</label><input id="ue" name="email" type="email" autocapitalize="off" required></div>
+        <div class="campo"><label for="us">Senha (mín. 8 caracteres)</label><input id="us" name="senha" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-escuro" type="submit">Adicionar</button>
+      </form>
+    </section>
+    <section class="caixa">
+      <h2>Trocar minha senha</h2>
+      <form method="post" action="/admin/usuarios/senha">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="campo"><label for="sa">Senha atual</label><input id="sa" name="atual" type="password" autocomplete="current-password" required></div>
+        <div class="campo"><label for="sn">Nova senha</label><input id="sn" name="nova" type="password" minlength="8" autocomplete="new-password" required></div>
+        <div class="campo"><label for="sc">Confirmar nova senha</label><input id="sc" name="confirmar" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-escuro" type="submit">Alterar senha</button>
+      </form>
+    </section>
+  </div>
+</div>
+<%- include('../partials/admin-rodape') %>

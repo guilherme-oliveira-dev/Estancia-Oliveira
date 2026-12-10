@@ -1,0 +1,67 @@
+<%- include('../partials/admin-topo') %>
+<div class="adm-cabecalho">
+  <h1>Olá, <%= usuario.nome.split(' ')[0] %> 👋</h1>
+  <div class="acoes">
+    <a class="btn btn-ouro" href="/admin/cavalos/novo">+ Cadastrar cavalo</a>
+    <a class="btn btn-contorno" href="/admin/reproducao/nova">+ Cobertura</a>
+  </div>
+</div>
+
+<div class="metricas">
+  <a class="metrica" href="/admin/cavalos"><strong><%= contagens.plantel %></strong><span>Animais no plantel</span></a>
+  <a class="metrica" href="/admin/cavalos?status=venda"><strong><%= contagens.venda %></strong><span>À venda</span></a>
+  <a class="metrica" href="/admin/leads?status=novo"><strong><%= contagens.leads_novos %></strong><span>Contatos novos</span></a>
+  <a class="metrica" href="/admin/reproducao?resultado=prenhe"><strong><%= contagens.prenhes %></strong><span>Éguas prenhes</span></a>
+</div>
+
+<div class="grade-2">
+  <section class="caixa">
+    <h2>Últimos contatos</h2>
+    <% if (leads.length) { %>
+      <ul class="lista-adm">
+        <% for (const l of leads) { %>
+          <li>
+            <div class="info">
+              <a href="/admin/leads/<%= l.id %>"><strong><%= l.nome %></strong></a>
+              <small><%= h.rotulos.leadTipo[l.tipo] %><% if (l.cavalo_nome) { %> · <%= l.cavalo_nome %><% } %> · <%= h.data(l.criado_em) %></small>
+            </div>
+            <span class="etiqueta <%= l.status %>"><%= h.rotulos.leadStatus[l.status] %></span>
+          </li>
+        <% } %>
+      </ul>
+      <p><a href="/admin/leads">Ver todos →</a></p>
+    <% } else { %>
+      <p class="suave">Nenhum contato ainda. Os formulários do site aparecem aqui.</p>
+    <% } %>
+  </section>
+
+  <section class="caixa">
+    <h2>Próximos partos previstos</h2>
+    <% if (partos.length) { %>
+      <ul class="lista-adm">
+        <% for (const p of partos) { %>
+          <li>
+            <div class="info">
+              <a href="/admin/reproducao/<%= p.id %>"><strong><%= p.egua || '—' %></strong></a>
+              <small>× <%= p.garanhao_nome || '—' %> · coberta em <%= h.data(p.data_cobertura) %></small>
+            </div>
+            <span class="etiqueta prenhe"><%= h.data(h.previsaoParto(p.data_cobertura)) %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } else { %>
+      <p class="suave">Nenhuma égua com prenhez confirmada. Registre coberturas em <a href="/admin/reproducao">Reprodução</a>.</p>
+    <% } %>
+  </section>
+</div>
+
+<section class="caixa">
+  <h2>Plantel por categoria</h2>
+  <div class="checks">
+    <% for (const r of porCategoria) { %>
+      <a class="etiqueta" href="/admin/cavalos?categoria=<%= r.categoria %>"><%= h.rotulos.categoria[r.categoria] %>: <%= r.total %></a>
+    <% } %>
+    <% if (!porCategoria.length) { %><span class="suave">Nenhum cavalo cadastrado.</span><% } %>
+  </div>
+</section>
+<%- include('../partials/admin-rodape') %>

@@ -1,0 +1,29 @@
+<%- include('../../partials/admin-topo') %>
+<% const n = noticia; %>
+<div class="adm-cabecalho">
+  <h1><%= titulo %></h1>
+  <div class="acoes"><a class="btn btn-contorno btn-pequeno" href="/admin/noticias">← Voltar</a></div>
+</div>
+<form method="post" action="/admin/noticias<%= n.id ? '/' + n.id : '' %>" enctype="multipart/form-data" data-enviando>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="caixa">
+    <div class="campo"><label for="t">Título *</label><input id="t" name="titulo" required maxlength="200" value="<%= n.titulo || '' %>"></div>
+    <div class="form-grade">
+      <div class="campo"><label for="de">Data do evento (opcional)</label><input id="de" name="data_evento" type="date" value="<%= h.dataIso(n.data_evento) %>"></div>
+      <div class="campo"><label for="le">Local</label><input id="le" name="local_evento" maxlength="160" value="<%= n.local_evento || '' %>" placeholder="Ex.: Parque de Exposições de Ji-Paraná"></div>
+    </div>
+    <div class="campo"><label for="r">Resumo</label><textarea id="r" name="resumo" rows="2" maxlength="400"><%= n.resumo || '' %></textarea></div>
+    <div class="campo"><label for="c">Texto</label><textarea id="c" name="conteudo" rows="10"><%= n.conteudo || '' %></textarea><p class="ajuda">Deixe uma linha em branco entre parágrafos.</p></div>
+    <div class="campo"><label for="img">Imagem</label><input id="img" name="imagem" type="file" accept="image/*" data-previa="previa-img"><div id="previa-img" style="margin-top:8px"></div>
+      <% if (n.imagem) { %><img class="miniatura" src="<%= h.img(n.imagem, 'p') %>" alt="" style="width:160px;height:auto;margin-top:8px">
+        <label class="check"><input type="checkbox" name="remover_imagem" value="1"> Remover imagem</label><% } %></div>
+    <label class="check"><input type="checkbox" name="publicado" value="1" <%= n.publicado ? 'checked' : '' %>> Publicado no site</label>
+  </section>
+  <div class="barra-salvar"><button class="btn btn-escuro" type="submit">Salvar</button></div>
+</form>
+<% if (n.id) { %>
+  <form method="post" action="/admin/noticias/<%= n.id %>/excluir" data-confirmar="Excluir esta notícia?" style="margin-top:12px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-perigo" type="submit">Excluir notícia</button>
+  </form>
+<% } %>
+<%- include('../../partials/admin-rodape') %>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrar · Painel <%= cfg.nome_haras %></title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/tema.js"></script>
+</head>
+<body class="admin">
+  <main class="login-pagina">
+    <form class="login-caixa" method="post">
+      <div class="marca"><img src="/img/logo-240.png" alt="" width="56" height="56"></div>
+      <h1>Painel <%= cfg.nome_haras %></h1>
+      <% if (erro) { %><div class="alerta alerta-erro" role="alert"><%= erro %></div><% } %>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" required value="<%= email %>">
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-escuro btn-bloco" type="submit">Entrar</button>
+      <p class="centro" style="margin-top:16px"><a href="/">← Voltar ao site</a></p>
+    </form>
+  </main>
+</body>
+</html>

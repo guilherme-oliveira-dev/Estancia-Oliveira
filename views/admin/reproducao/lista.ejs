@@ -1,0 +1,36 @@
+<%- include('../../partials/admin-topo') %>
+<div class="adm-cabecalho">
+  <h1>Reprodução</h1>
+  <div class="acoes"><a class="btn btn-ouro" href="/admin/reproducao/nova">+ Registrar cobertura</a></div>
+</div>
+<nav class="abas" aria-label="Resultado">
+  <a href="/admin/reproducao"<% if (!resultado) { %> aria-current="page"<% } %>>Todas</a>
+  <% for (const [k, v] of Object.entries(h.rotulos.resultado)) { %><a href="/admin/reproducao?resultado=<%= k %>"<% if (resultado === k) { %> aria-current="page"<% } %>><%= v %></a><% } %>
+</nav>
+<section class="caixa">
+  <% if (lista.length) { %>
+    <div class="tabela-wrap">
+      <table class="tabela tabela-cartoes">
+        <thead><tr><th>Égua</th><th>Garanhão</th><th>Cobertura</th><th>Modalidade</th><th>Resultado</th><th>Parto</th></tr></thead>
+        <tbody>
+          <% for (const r of lista) { %>
+            <tr>
+              <td><a href="/admin/reproducao/<%= r.id %>"><strong><%= r.egua || '—' %></strong></a><% if (r.proprietario) { %><br><small class="suave"><%= r.proprietario %></small><% } %></td>
+              <td data-rotulo="Garanhão"><%= r.garanhao_nome || '—' %></td>
+              <td data-rotulo="Cobertura"><%= h.data(r.data_cobertura) %></td>
+              <td data-rotulo="Modalidade"><%= h.rotulos.modalidade[r.modalidade] %></td>
+              <td data-rotulo="Resultado"><span class="etiqueta <%= r.resultado %>"><%= h.rotulos.resultado[r.resultado] %></span></td>
+              <td data-rotulo="Parto">
+                <% if (r.data_parto) { %>Nasceu <%= h.data(r.data_parto) %><% if (r.potro_nome) { %> · <%= r.potro_nome %><% } %>
+                <% } else if (r.resultado === 'prenhe' || r.resultado === 'aguardando') { %>Previsto <%= h.data(h.previsaoParto(r.data_cobertura)) %><% } else { %>—<% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="suave">Nenhuma cobertura registrada.</p>
+  <% } %>
+</section>
+<%- include('../../partials/admin-rodape') %>

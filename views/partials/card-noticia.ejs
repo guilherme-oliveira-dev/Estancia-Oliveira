@@ -1,0 +1,8 @@
+<article class="card noticia-card">
+  <% if (n.imagem) { %><div class="card-foto"><img src="<%= h.img(n.imagem, 'p') %>" alt="" loading="lazy" decoding="async"></div><% } %>
+  <div class="card-corpo">
+    <% if (n.data_evento) { %><span class="data-evento"><%= h.data(n.data_evento) %><% if (n.local_evento) { %> · <%= n.local_evento %><% } %></span><% } %>
+    <h3><a href="/noticias/<%= n.slug %>"><%= n.titulo %></a></h3>
+    <% if (n.resumo) { %><p class="card-meta"><%= h.limitar(n.resumo, 140) %></p><% } %>
+  </div>
+</article>

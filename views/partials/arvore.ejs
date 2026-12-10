@@ -1,0 +1,50 @@
+<%
+  // arvore = { pai, mae } com até 3 gerações
+  function rotuloNo(no, sexo, papel) {
+    if (!no) return `<span class="no vazio-no${sexo === 'F' ? ' femea' : ''}">${papel}<small>não informado</small></span>`;
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const extra = [no.registro, no.pelagem].filter(Boolean).map(esc).join(' · ');
+    const conteudo = `${esc(no.nome)}<small>${papel}${extra ? ' · ' + extra : ''}</small>`;
+    const cls = `no${sexo === 'F' ? ' femea' : ''}`;
+    return no.linkavel ? `<a class="${cls}" href="/cavalos/${esc(no.slug)}">${conteudo}</a>` : `<span class="${cls}">${conteudo}</span>`;
+  }
+  const p = arvore.pai, m = arvore.mae;
+  const g2 = [[p && p.pai, 'M', 'Avô paterno'], [p && p.mae, 'F', 'Avó paterna'], [m && m.pai, 'M', 'Avô materno'], [m && m.mae, 'F', 'Avó materna']];
+  const g3 = [];
+  for (const [no] of g2) {
+    g3.push([no && no.pai, 'M', 'Bisavô'], [no && no.mae, 'F', 'Bisavó']);
+  }
+  const temG3 = g3.some(([n]) => n);
+%>
+<!-- Desktop: árvore em colunas -->
+<div class="arvore-tabela" style="grid-template-rows: repeat(<%= temG3 ? 8 : 4 %>, auto); grid-template-columns: repeat(<%= temG3 ? 3 : 2 %>, 1fr);">
+  <div class="g1" style="grid-row: 1 / span <%= temG3 ? 4 : 2 %>"><%- rotuloNo(p, 'M', 'Pai') %></div>
+  <div class="g1" style="grid-row: <%= temG3 ? 5 : 3 %> / span <%= temG3 ? 4 : 2 %>"><%- rotuloNo(m, 'F', 'Mãe') %></div>
+  <% g2.forEach(([no, sexo, papel], i) => { %>
+    <div class="g2" style="grid-row: <%= temG3 ? i * 2 + 1 : i + 1 %> / span <%= temG3 ? 2 : 1 %>"><%- rotuloNo(no, sexo, papel) %></div>
+  <% }) %>
+  <% if (temG3) { g3.forEach(([no, sexo, papel], i) => { %>
+    <div class="g3" style="grid-row: <%= i + 1 %>"><%- rotuloNo(no, sexo, papel) %></div>
+  <% }) } %>
+</div>
+
+<!-- Celular: lista recuada -->
+<ul class="arvore-movel">
+  <% [[p, 'M', 'Pai', 0], [m, 'F', 'Mãe', 2]].forEach(([no, sexo, papel, base]) => { %>
+    <li><%- rotuloNo(no, sexo, papel) %>
+      <% if (no) { %>
+      <ul>
+        <% [0, 1].forEach((k) => { const [n2, s2, p2] = g2[base + k]; %>
+          <li><%- rotuloNo(n2, s2, p2) %>
+            <% if (temG3 && n2) { %>
+              <ul>
+                <% [0, 1].forEach((j) => { const [n3, s3, p3] = g3[(base + k) * 2 + j]; %><li><%- rotuloNo(n3, s3, p3) %></li><% }) %>
+              </ul>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </li>
+  <% }) %>
+</ul>

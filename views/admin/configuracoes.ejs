@@ -1,0 +1,36 @@
+<%- include('../partials/admin-topo') %>
+<div class="adm-cabecalho"><h1>Configurações do site</h1></div>
+<form method="post">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="caixa">
+    <h2>Identidade</h2>
+    <div class="form-grade">
+      <div class="campo"><label for="nome_haras">Nome do haras</label><input id="nome_haras" name="nome_haras" value="<%= cfg.nome_haras %>"></div>
+      <div class="campo"><label for="slogan">Frase de apresentação</label><input id="slogan" name="slogan" value="<%= cfg.slogan %>"></div>
+    </div>
+  </section>
+  <section class="caixa">
+    <h2>Contato</h2>
+    <div class="form-grade">
+      <div class="campo"><label for="whatsapp">WhatsApp (com DDI e DDD)</label><input id="whatsapp" name="whatsapp" inputmode="tel" value="<%= cfg.whatsapp %>" placeholder="5569999999999"><p class="ajuda">Só números. Brasil: 55 + DDD + número. Ex.: 5569999998888</p></div>
+      <div class="campo"><label for="telefone">Telefone exibido</label><input id="telefone" name="telefone" value="<%= cfg.telefone %>" placeholder="(69) 9 9999-8888"></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" value="<%= cfg.email %>"></div>
+      <div class="campo"><label for="instagram">Instagram (usuário)</label><input id="instagram" name="instagram" value="<%= cfg.instagram %>" placeholder="estancia_oliveira_"></div>
+      <div class="campo"><label for="facebook">Facebook (link)</label><input id="facebook" name="facebook" type="url" value="<%= cfg.facebook %>"></div>
+      <div class="campo"><label for="youtube">YouTube (link do canal)</label><input id="youtube" name="youtube" type="url" value="<%= cfg.youtube %>"></div>
+      <div class="campo"><label for="endereco">Endereço</label><input id="endereco" name="endereco" value="<%= cfg.endereco %>"></div>
+      <div class="campo"><label for="cidade">Cidade / UF</label><input id="cidade" name="cidade" value="<%= cfg.cidade %>"></div>
+      <div class="campo"><label for="maps_url">Link "Como chegar" (Google Maps)</label><input id="maps_url" name="maps_url" type="url" value="<%= cfg.maps_url %>"></div>
+      <div class="campo"><label for="maps_embed">Mapa incorporado</label><input id="maps_embed" name="maps_embed" value="<%= cfg.maps_embed %>"><p class="ajuda">No Google Maps: Compartilhar → Incorporar um mapa → copie o código e cole aqui.</p></div>
+    </div>
+  </section>
+  <section class="caixa">
+    <h2>Textos</h2>
+    <div class="campo"><label for="sobre_resumo">Resumo "Sobre" (página inicial)</label><textarea id="sobre_resumo" name="sobre_resumo" rows="3"><%= cfg.sobre_resumo %></textarea></div>
+    <div class="campo"><label for="sobre_texto">Texto completo "Sobre o haras"</label><textarea id="sobre_texto" name="sobre_texto" rows="8"><%= cfg.sobre_texto %></textarea></div>
+    <div class="campo"><label for="estrutura_texto">Estrutura</label><textarea id="estrutura_texto" name="estrutura_texto" rows="4"><%= cfg.estrutura_texto %></textarea></div>
+    <div class="campo"><label for="cobertura_info">Informações gerais de cobertura</label><textarea id="cobertura_info" name="cobertura_info" rows="4"><%= cfg.cobertura_info %></textarea></div>
+  </section>
+  <div class="barra-salvar"><button class="btn btn-escuro" type="submit">Salvar configurações</button></div>
+</form>
+<%- include('../partials/admin-rodape') %>

@@ -1,0 +1,23 @@
+<%- include('../partials/topo') %>
+<section class="cabecalho-pagina">
+  <div class="container"><h1>Contato</h1><p>Fale com a gente — respondemos rapidinho pelo WhatsApp.</p></div>
+</section>
+<section class="secao">
+  <div class="container duas-colunas" style="align-items:start">
+    <div>
+      <h2>Atendimento</h2>
+      <ul class="ficha" style="grid-template-columns:1fr">
+        <% if (cfg.whatsapp) { %><li><span>WhatsApp</span><strong><a href="<%= h.whatsappLink(cfg.whatsapp, 'Olá! Vim pelo site.') %>" target="_blank" rel="noopener">Iniciar conversa</a></strong></li><% } %>
+        <% if (cfg.telefone) { %><li><span>Telefone</span><strong><a href="<%= h.telLink(cfg.telefone) %>"><%= cfg.telefone %></a></strong></li><% } %>
+        <% if (cfg.email) { %><li><span>E-mail</span><strong><a href="mailto:<%= cfg.email %>"><%= cfg.email %></a></strong></li><% } %>
+        <li><span>Endereço</span><strong><%= cfg.endereco %> — <%= cfg.cidade %></strong></li>
+        <% if (cfg.instagram) { %><li><span>Instagram</span><strong><a href="https://instagram.com/<%= cfg.instagram %>" target="_blank" rel="noopener">@<%= cfg.instagram %></a></strong></li><% } %>
+      </ul>
+      <% if (cfg.maps_embed) { %>
+        <iframe class="mapa" src="<%= cfg.maps_embed %>" title="Mapa de localização" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <% } %>
+    </div>
+    <%- include('../partials/form-lead', { tipo: 'contato', voltar: '/contato', tituloForm: 'Envie uma mensagem', cavalo: null }) %>
+  </div>
+</section>
+<%- include('../partials/rodape') %>

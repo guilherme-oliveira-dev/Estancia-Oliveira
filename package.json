@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "setup": "node scripts/setup.js"
   },
   "repository": {
     "type": "git",
@@ -17,12 +18,26 @@
     "url": "https://github.com/guilherme-oliveira-dev/Estancia-Oliveira/issues"
   },
   "homepage": "https://github.com/guilherme-oliveira-dev/Estancia-Oliveira#readme",
-  "description": "",
+  "description": "Site e painel administrativo do Haras Estância Oliveira (Mangalarga Marchador)",
   "dependencies": {
-    "express": "^5.1.0",
-    "mysql2": "^3.14.2"
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.6",
+    "nodemailer": "^10.6.6",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

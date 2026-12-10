@@ -1,0 +1,36 @@
+<%- include('../../partials/admin-topo') %>
+<div class="adm-cabecalho">
+  <h1><%= titulo %></h1>
+  <div class="acoes"><a class="btn btn-contorno btn-pequeno" href="/admin/reproducao">← Voltar</a></div>
+</div>
+<form method="post" action="/admin/reproducao<%= cob.id ? '/' + cob.id : '' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="caixa">
+    <div class="form-grade">
+      <div class="campo"><label for="g">Garanhão</label>
+        <select id="g" name="garanhao_id"><option value="">—</option><% for (const o of garanhoes) { %><option value="<%= o.id %>" <%= cob.garanhao_id === o.id ? 'selected' : '' %>><%= o.nome %></option><% } %></select></div>
+      <div class="campo"><label for="dc">Data da cobertura *</label><input id="dc" name="data_cobertura" type="date" required value="<%= h.dataIso(cob.data_cobertura) %>">
+        <% if (cob.data_cobertura) { %><p class="ajuda">Previsão de parto (~<%= h.GESTACAO_DIAS %> dias): <strong><%= h.data(h.previsaoParto(cob.data_cobertura)) %></strong></p><% } %></div>
+      <div class="campo"><label for="e">Égua do plantel</label>
+        <select id="e" name="egua_id"><option value="">— égua de terceiros —</option><% for (const o of eguas) { %><option value="<%= o.id %>" <%= cob.egua_id === o.id ? 'selected' : '' %>><%= o.nome %></option><% } %></select></div>
+      <div class="campo"><label for="en">Ou nome da égua de terceiros</label><input id="en" name="egua_nome" maxlength="120" value="<%= cob.egua_nome || '' %>"></div>
+      <div class="campo"><label for="pr">Proprietário da égua</label><input id="pr" name="proprietario" maxlength="120" value="<%= cob.proprietario || '' %>"></div>
+      <div class="campo"><label for="m">Modalidade</label>
+        <select id="m" name="modalidade"><% for (const [k, v] of Object.entries(h.rotulos.modalidade)) { %><option value="<%= k %>" <%= cob.modalidade === k ? 'selected' : '' %>><%= v %></option><% } %></select></div>
+      <div class="campo"><label for="r">Resultado</label>
+        <select id="r" name="resultado"><% for (const [k, v] of Object.entries(h.rotulos.resultado)) { %><option value="<%= k %>" <%= cob.resultado === k ? 'selected' : '' %>><%= v %></option><% } %></select></div>
+      <div class="campo"><label for="dp">Data do parto</label><input id="dp" name="data_parto" type="date" value="<%= h.dataIso(cob.data_parto) %>"></div>
+      <div class="campo"><label for="pt">Potro nascido (cadastro)</label>
+        <select id="pt" name="potro_id"><option value="">—</option><% for (const o of potros) { %><option value="<%= o.id %>" <%= cob.potro_id === o.id ? 'selected' : '' %>><%= o.nome %></option><% } %></select>
+        <p class="ajuda">Cadastre o potro em <a href="/admin/cavalos/novo?categoria=potro">Cavalos</a> e vincule aqui.</p></div>
+      <div class="campo inteiro"><label for="o">Observações</label><textarea id="o" name="observacoes" rows="3"><%= cob.observacoes || '' %></textarea></div>
+    </div>
+  </section>
+  <div class="barra-salvar"><button class="btn btn-escuro" type="submit">Salvar</button></div>
+</form>
+<% if (cob.id) { %>
+  <form method="post" action="/admin/reproducao/<%= cob.id %>/excluir" data-confirmar="Excluir este registro?" style="margin-top:12px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-perigo" type="submit">Excluir registro</button>
+  </form>
+<% } %>
+<%- include('../../partials/admin-rodape') %>

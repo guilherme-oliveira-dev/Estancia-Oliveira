@@ -1,0 +1,124 @@
+<%- include('../partials/topo', {
+  jsonLd: {
+    '@context': 'https://schema.org', '@type': 'LocalBusiness', name: cfg.nome_haras, description: cfg.slogan,
+    url: siteUrl, image: siteUrl + '/img/og-default.jpg', telephone: cfg.telefone || undefined, email: cfg.email || undefined,
+    address: { '@type': 'PostalAddress', streetAddress: cfg.endereco, addressLocality: cfg.cidade, addressCountry: 'BR' },
+    sameAs: cfg.instagram ? ['https://instagram.com/' + cfg.instagram] : undefined,
+  },
+}) %>
+
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="sobretitulo" style="color:#ffd690">Mangalarga Marchador · <%= cfg.cidade %></span>
+      <h1><%= cfg.nome_haras %></h1>
+      <p><%= cfg.slogan %></p>
+      <div class="hero-acoes">
+        <a class="btn btn-ouro" href="/garanhoes">Conheça o plantel</a>
+        <a class="btn btn-claro" href="/coberturas">Reservar cobertura</a>
+      </div>
+    </div>
+    <img class="hero-cavalo" src="/img/cavalo-recorte.webp" alt="" width="900" height="900" fetchpriority="high">
+  </div>
+</section>
+
+<% if (destaques.length) { %>
+<section class="secao">
+  <div class="container">
+    <div class="secao-cabecalho">
+      <div><span class="sobretitulo">Destaques</span><h2>Nosso plantel</h2></div>
+      <a href="/cavalos">Ver todos os cavalos →</a>
+    </div>
+    <div class="grade">
+      <% for (const c of destaques) { %><%- include('../partials/card-cavalo', { c }) %><% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (garanhoes.length) { %>
+<section class="secao secao-alt">
+  <div class="container">
+    <div class="secao-cabecalho">
+      <div><span class="sobretitulo">Temporada de monta</span><h2>Garanhões para cobertura</h2></div>
+      <a href="/coberturas">Valores e reserva →</a>
+    </div>
+    <div class="grade grade-4">
+      <% for (const c of garanhoes) { %><%- include('../partials/card-cavalo', { c }) %><% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (aVenda.length) { %>
+<section class="secao">
+  <div class="container">
+    <div class="secao-cabecalho">
+      <div><span class="sobretitulo">Oportunidades</span><h2>Cavalos à venda</h2></div>
+      <a href="/a-venda">Ver todos →</a>
+    </div>
+    <div class="grade">
+      <% for (const c of aVenda) { %><%- include('../partials/card-cavalo', { c }) %><% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="secao <%= aVenda.length ? 'secao-alt' : '' %>">
+  <div class="container duas-colunas">
+    <div>
+      <span class="sobretitulo">Sobre nós</span>
+      <h2>Tradição e paixão pelo Marchador</h2>
+      <p><%= cfg.sobre_resumo %></p>
+      <a class="btn btn-contorno" href="/sobre">Conheça o haras</a>
+    </div>
+    <div class="diferenciais">
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🧬</span><strong>Genética</strong><p class="suave">Linhagens reconhecidas e pedigree documentado.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🐎</span><strong>Marcha</strong><p class="suave">Seleção pela comodidade e regularidade da marcha.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🤝</span><strong>Temperamento</strong><p class="suave">Cavalos dóceis para pista, lida e cavalgada.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🩺</span><strong>Cuidado</strong><p class="suave">Manejo e acompanhamento veterinário.</p></div>
+    </div>
+  </div>
+</section>
+
+<% if (noticias.length) { %>
+<section class="secao">
+  <div class="container">
+    <div class="secao-cabecalho">
+      <div><span class="sobretitulo">Agenda</span><h2>Notícias e eventos</h2></div>
+      <a href="/noticias">Ver todas →</a>
+    </div>
+    <div class="grade">
+      <% for (const n of noticias) { %><%- include('../partials/card-noticia', { n }) %><% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (cfg.instagram) { %>
+<section class="secao secao-alt">
+  <div class="container instagram-bloco">
+    <span class="sobretitulo">Siga a gente</span>
+    <h2>@<%= cfg.instagram %></h2>
+    <p class="suave">Fotos, vídeos de marcha e o dia a dia do haras no Instagram.</p>
+    <a class="btn btn-escuro" href="https://instagram.com/<%= cfg.instagram %>" target="_blank" rel="noopener"><%- include('../partials/icone', { nome: 'instagram' }) %> Seguir no Instagram</a>
+  </div>
+</section>
+<% } %>
+
+<section class="secao">
+  <div class="container">
+    <div class="chamada">
+      <div>
+        <h2>Venha conhecer a Estância</h2>
+        <p>Agende uma visita, tire dúvidas sobre cobertura ou peça a ficha completa de um animal.</p>
+      </div>
+      <div class="hero-acoes">
+        <% if (cfg.whatsapp) { %><a class="btn btn-whats" href="<%= h.whatsappLink(cfg.whatsapp, 'Olá! Gostaria de agendar uma visita à ' + cfg.nome_haras + '.') %>" target="_blank" rel="noopener"><%- include('../partials/icone', { nome: 'whatsapp' }) %> Agendar visita</a><% } %>
+        <a class="btn btn-claro" href="/contato">Outros contatos</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/rodape') %>

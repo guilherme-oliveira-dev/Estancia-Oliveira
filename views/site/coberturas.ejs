@@ -1,0 +1,57 @@
+<%- include('../partials/topo') %>
+<section class="cabecalho-pagina">
+  <div class="container">
+    <h1>Coberturas e sêmen</h1>
+    <p>Garanhões disponíveis na temporada, valores e reserva online.</p>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container">
+    <% if (garanhoes.length) { %>
+      <div class="tabela-wrap">
+        <table class="tabela tabela-cartoes">
+          <thead><tr><th>Garanhão</th><th>Pelagem / marcha</th><th>Modalidades</th><th>Temporada</th><th>Valor</th><th></th></tr></thead>
+          <tbody>
+            <% for (const g of garanhoes) { %>
+              <tr>
+                <td><a href="/cavalos/<%= g.slug %>"><strong><%= g.nome %></strong></a><% if (g.linhagem) { %><br><span class="suave"><%= g.linhagem %></span><% } %></td>
+                <td data-rotulo="Pelagem / marcha"><%= [g.pelagem, g.marcha && h.rotulos.marcha[g.marcha]].filter(Boolean).join(' · ') || '—' %></td>
+                <td data-rotulo="Modalidades"><%= g.modalidades.map((m) => h.rotulos.modalidade[m]).join(', ') || 'Consulte' %></td>
+                <td data-rotulo="Temporada"><%= g.cobertura_temporada || '—' %></td>
+                <td data-rotulo="Valor"><strong class="preco"><%= g.cobertura_valor ? h.moeda(g.cobertura_valor) : 'Sob consulta' %></strong></td>
+                <td><a class="btn btn-ouro btn-pequeno" href="?garanhao=<%= g.id %>#formulario">Reservar</a></td>
+              </tr>
+              <% if (g.cobertura_condicoes) { %>
+                <tr><td colspan="6" class="suave" style="font-size:.9rem"><strong><%= g.nome %>:</strong> <%= g.cobertura_condicoes %></td></tr>
+              <% } %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="vazio">Nenhum garanhão com cobertura aberta no momento. Fale conosco para saber da próxima temporada.</div>
+    <% } %>
+  </div>
+</section>
+
+<section class="secao secao-alt">
+  <div class="container duas-colunas" style="align-items:start">
+    <div>
+      <span class="sobretitulo">Como funciona</span>
+      <h2>Reserva de cobertura</h2>
+      <ol>
+        <li>Escolha o garanhão e envie o formulário com os dados da égua.</li>
+        <li>Nossa equipe confirma a agenda, a modalidade e as condições de pagamento.</li>
+        <li>Para sêmen resfriado, combinamos a coleta e o envio com antecedência.</li>
+      </ol>
+      <p class="suave"><%= cfg.cobertura_info %></p>
+    </div>
+    <% if (garanhoes.length) { %>
+      <%- include('../partials/form-lead', { tipo: 'reserva', voltar: '/coberturas', tituloForm: 'Solicitar reserva', garanhoes, selecionado, cavalo: null }) %>
+    <% } else { %>
+      <%- include('../partials/form-lead', { tipo: 'contato', voltar: '/coberturas', tituloForm: 'Avise-me da próxima temporada', cavalo: null }) %>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/rodape') %>

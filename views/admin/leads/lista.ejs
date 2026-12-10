@@ -1,0 +1,39 @@
+<%- include('../../partials/admin-topo') %>
+<div class="adm-cabecalho"><h1>Contatos e reservas</h1></div>
+
+<nav class="abas" aria-label="Situação">
+  <a href="/admin/leads"<% if (!f.status) { %> aria-current="page"<% } %>>Todos</a>
+  <% for (const [k, v] of Object.entries(h.rotulos.leadStatus)) { %>
+    <a href="/admin/leads?status=<%= k %>"<% if (f.status === k) { %> aria-current="page"<% } %>><%= v %> (<%= totais[k] || 0 %>)</a>
+  <% } %>
+</nav>
+
+<form class="filtros-adm" method="get">
+  <input type="hidden" name="status" value="<%= f.status %>">
+  <div class="busca"><label for="q">Buscar</label><input id="q" name="q" type="search" value="<%= f.q %>" placeholder="Nome, e-mail ou telefone"></div>
+  <div><label for="tipo">Tipo</label>
+    <select id="tipo" name="tipo"><option value="">Todos</option>
+      <% for (const [k, v] of Object.entries(h.rotulos.leadTipo)) { %><option value="<%= k %>" <%= f.tipo === k ? 'selected' : '' %>><%= v %></option><% } %>
+    </select></div>
+  <button class="btn btn-escuro" type="submit">Filtrar</button>
+</form>
+
+<section class="caixa">
+  <% if (lista.length) { %>
+    <ul class="lista-adm">
+      <% for (const l of lista) { %>
+        <li>
+          <div class="info">
+            <a href="/admin/leads/<%= l.id %>"><strong><%= l.nome %></strong></a>
+            <small><%= h.rotulos.leadTipo[l.tipo] %><% if (l.cavalo_nome) { %> · <%= l.cavalo_nome %><% } %> · <%= h.data(l.criado_em) %><% if (l.cidade) { %> · <%= l.cidade %><% } %></small>
+          </div>
+          <% if (l.telefone && cfg) { %><a class="btn btn-whats btn-pequeno" href="<%= h.whatsappLink(l.telefone.replace(/\D/g, '').length <= 11 ? '55' + l.telefone : l.telefone, `Olá ${l.nome.split(' ')[0]}! Aqui é da ${cfg.nome_haras}.`) %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- include('../../partials/icone', { nome: 'whatsapp' }) %></a><% } %>
+          <span class="etiqueta <%= l.status %>"><%= h.rotulos.leadStatus[l.status] %></span>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="suave">Nenhum contato encontrado.</p>
+  <% } %>
+</section>
+<%- include('../../partials/admin-rodape') %>

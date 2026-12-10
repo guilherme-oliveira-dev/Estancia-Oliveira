@@ -1,0 +1,17 @@
+<%- include('../partials/topo') %>
+<section class="cabecalho-pagina">
+  <div class="container">
+    <div class="trilha"><a href="/">Início</a> / <a href="/noticias">Notícias</a></div>
+    <h1><%= noticia.titulo %></h1>
+    <% if (noticia.data_evento) { %><p><%= h.data(noticia.data_evento) %><% if (noticia.local_evento) { %> · <%= noticia.local_evento %><% } %></p><% } %>
+  </div>
+</section>
+<article class="secao">
+  <div class="container texto-longo">
+    <% if (noticia.imagem) { %><img class="foto-arredondada" src="<%= h.img(noticia.imagem) %>" alt="" style="margin-bottom:24px"><% } %>
+    <% if (noticia.resumo) { %><p><strong><%= noticia.resumo %></strong></p><% } %>
+    <% for (const p of h.paragrafos(noticia.conteudo)) { %><p><%= p %></p><% } %>
+    <p><a href="/noticias">← Voltar para notícias</a></p>
+  </div>
+</article>
+<%- include('../partials/rodape') %>

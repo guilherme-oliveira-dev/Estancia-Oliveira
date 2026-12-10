@@ -1,0 +1,65 @@
+<%- include('../partials/topo') %>
+<%
+  const abas = [['/cavalos', 'Todos'], ['/garanhoes', 'Garanhões'], ['/matrizes', 'Matrizes'], ['/potros', 'Potros'], ['/a-venda', 'À venda']];
+  const temFiltro = filtros.sexo || filtros.marcha || filtros.pelagem || filtros.ordem || (!secaoFixa.categoria && filtros.categoria) || (!secaoFixa.status && filtros.status);
+%>
+<section class="cabecalho-pagina">
+  <div class="container">
+    <h1><%= titulo %></h1>
+    <p><%= lista.length %> <%= lista.length === 1 ? 'animal' : 'animais' %></p>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container">
+    <nav class="abas" aria-label="Categorias">
+      <% for (const [href, rotulo] of abas) { %><a href="<%= href %>"<% if (caminho === href) { %> aria-current="page"<% } %>><%= rotulo %></a><% } %>
+    </nav>
+
+    <details class="filtros"<%= temFiltro ? ' open' : '' %>>
+      <summary>Filtrar e ordenar</summary>
+      <form method="get" class="filtros-campos">
+        <% if (!secaoFixa.categoria) { %>
+          <div><label for="fc">Categoria</label>
+            <select id="fc" name="categoria"><option value="">Todas</option>
+              <% for (const k of ['garanhao','matriz','potro','castrado']) { %><option value="<%= k %>" <%= filtros.categoria === k ? 'selected' : '' %>><%= h.rotulos.categoria[k] %></option><% } %>
+            </select></div>
+        <% } %>
+        <div><label for="fs">Sexo</label>
+          <select id="fs" name="sexo"><option value="">Ambos</option>
+            <option value="M" <%= filtros.sexo === 'M' ? 'selected' : '' %>>Macho</option>
+            <option value="F" <%= filtros.sexo === 'F' ? 'selected' : '' %>>Fêmea</option>
+          </select></div>
+        <div><label for="fm">Marcha</label>
+          <select id="fm" name="marcha"><option value="">Todas</option>
+            <% for (const k of ['picada','batida']) { %><option value="<%= k %>" <%= filtros.marcha === k ? 'selected' : '' %>><%= h.rotulos.marcha[k] %></option><% } %>
+          </select></div>
+        <div><label for="fp">Pelagem</label>
+          <select id="fp" name="pelagem"><option value="">Todas</option>
+            <% for (const p of pelagens) { %><option <%= filtros.pelagem === p ? 'selected' : '' %>><%= p %></option><% } %>
+          </select></div>
+        <div><label for="fo">Ordenar</label>
+          <select id="fo" name="ordem">
+            <option value="">Destaques</option>
+            <option value="nome" <%= filtros.ordem === 'nome' ? 'selected' : '' %>>Nome (A–Z)</option>
+            <option value="recentes" <%= filtros.ordem === 'recentes' ? 'selected' : '' %>>Mais recentes</option>
+            <option value="preco_asc" <%= filtros.ordem === 'preco_asc' ? 'selected' : '' %>>Menor preço</option>
+            <option value="preco_desc" <%= filtros.ordem === 'preco_desc' ? 'selected' : '' %>>Maior preço</option>
+          </select></div>
+        <button class="btn btn-escuro" type="submit">Aplicar</button>
+      </form>
+    </details>
+
+    <% if (lista.length) { %>
+      <div class="grade">
+        <% for (const c of lista) { %><%- include('../partials/card-cavalo', { c }) %><% } %>
+      </div>
+    <% } else { %>
+      <div class="vazio">
+        <p>Nenhum animal encontrado com esses filtros.</p>
+        <a class="btn btn-contorno" href="<%= caminho %>">Limpar filtros</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/rodape') %>

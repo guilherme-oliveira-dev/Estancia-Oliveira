@@ -1,0 +1,14 @@
+<%- include('../partials/topo') %>
+<section class="cabecalho-pagina">
+  <div class="container"><h1>Notícias e eventos</h1><p>Exposições, leilões, premiações e novidades.</p></div>
+</section>
+<section class="secao">
+  <div class="container">
+    <% if (noticias.length) { %>
+      <div class="grade"><% for (const n of noticias) { %><%- include('../partials/card-noticia', { n }) %><% } %></div>
+    <% } else { %>
+      <div class="vazio">Em breve publicaremos novidades por aqui. Acompanhe também no Instagram.</div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/rodape') %>

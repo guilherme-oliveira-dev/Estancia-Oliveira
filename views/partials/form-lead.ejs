@@ -1,0 +1,74 @@
+<%
+  // Parâmetros: tipo, cavalo (opcional), voltar, tituloForm, garanhoes (opcional, p/ reserva), selecionado
+  const ehReserva = tipo === 'reserva';
+%>
+<form class="caixa-form" method="post" action="/enviar" id="formulario" novalidate>
+  <h3><%= tituloForm %></h3>
+  <% if (typeof enviado !== 'undefined' && enviado) { %>
+    <div class="alerta alerta-ok" role="status">✓ Recebemos sua mensagem! Entraremos em contato em breve.</div>
+  <% } %>
+  <% if (flash && flash.tipo === 'erro') { %>
+    <div class="alerta alerta-erro" role="alert"><%= flash.texto %></div>
+  <% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="tipo" value="<%= tipo %>">
+  <input type="hidden" name="voltar" value="<%= voltar %>">
+  <% if (typeof cavalo !== 'undefined' && cavalo && !ehReserva) { %><input type="hidden" name="cavalo_id" value="<%= cavalo.id %>"><% } %>
+  <div class="armadilha" aria-hidden="true"><label>Não preencha <input type="text" name="site_url" tabindex="-1" autocomplete="off"></label></div>
+
+  <% if (ehReserva) { %>
+    <div class="campo">
+      <label for="f-garanhao">Garanhão</label>
+      <select id="f-garanhao" name="cavalo_id" required>
+        <% for (const g of garanhoes) { %>
+          <option value="<%= g.id %>" <%= (selecionado === g.id || (typeof cavalo !== 'undefined' && cavalo && cavalo.id === g.id)) ? 'selected' : '' %>><%= g.nome %></option>
+        <% } %>
+      </select>
+    </div>
+  <% } %>
+
+  <div class="campos-2">
+    <div class="campo">
+      <label for="f-nome">Seu nome *</label>
+      <input id="f-nome" name="nome" required autocomplete="name" maxlength="120">
+    </div>
+    <div class="campo">
+      <label for="f-tel">WhatsApp / telefone</label>
+      <input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="(69) 9 9999-9999">
+    </div>
+    <div class="campo">
+      <label for="f-email">E-mail</label>
+      <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="190" autocapitalize="off">
+    </div>
+    <div class="campo">
+      <label for="f-cidade">Cidade / UF</label>
+      <input id="f-cidade" name="cidade" autocomplete="address-level2" maxlength="120">
+    </div>
+  </div>
+
+  <% if (ehReserva) { %>
+    <div class="campos-2">
+      <div class="campo">
+        <label for="f-egua">Nome da égua</label>
+        <input id="f-egua" name="egua_nome" maxlength="120">
+      </div>
+      <div class="campo">
+        <label for="f-egua-reg">Registro ABCCMM da égua</label>
+        <input id="f-egua-reg" name="egua_registro" maxlength="60">
+      </div>
+    </div>
+    <div class="campo">
+      <label for="f-mod">Modalidade desejada</label>
+      <select id="f-mod" name="modalidade">
+        <% for (const [k, v] of Object.entries(h.rotulos.modalidade)) { %><option value="<%= k %>"><%= v %></option><% } %>
+      </select>
+    </div>
+  <% } %>
+
+  <div class="campo">
+    <label for="f-msg">Mensagem</label>
+    <textarea id="f-msg" name="mensagem" maxlength="3000" rows="4"><%= typeof mensagemPadrao !== 'undefined' ? mensagemPadrao : '' %></textarea>
+  </div>
+  <p class="suave" style="font-size:.85rem">* Informe pelo menos WhatsApp ou e-mail para retornarmos.</p>
+  <button class="btn btn-escuro btn-bloco" type="submit"><%= ehReserva ? 'Solicitar reserva' : 'Enviar' %></button>
+</form>

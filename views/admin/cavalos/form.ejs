@@ -1,0 +1,180 @@
+<%- include('../../partials/admin-topo') %>
+<% const c = cavalo; const novo = !c.id; const mods = h.modalidadesLista(c.cobertura_modalidades); %>
+<div class="adm-cabecalho">
+  <h1><%= novo ? 'Novo cavalo' : c.nome %></h1>
+  <div class="acoes">
+    <% if (!novo && c.visivel && c.categoria !== 'ancestral') { %><a class="btn btn-contorno btn-pequeno" href="/cavalos/<%= c.slug %>" target="_blank" rel="noopener">Ver no site ↗</a><% } %>
+    <a class="btn btn-contorno btn-pequeno" href="/admin/cavalos">← Voltar</a>
+  </div>
+</div>
+
+<form method="post" action="/admin/cavalos<%= novo ? '' : '/' + c.id %>" enctype="multipart/form-data" data-enviando>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <section class="caixa">
+    <h2>Dados do animal</h2>
+    <div class="form-grade tres">
+      <div class="campo"><label for="nome">Nome *</label><input id="nome" name="nome" required maxlength="120" value="<%= c.nome || '' %>"></div>
+      <div class="campo"><label for="registro">Registro ABCCMM</label><input id="registro" name="registro" maxlength="60" value="<%= c.registro || '' %>"></div>
+      <div class="campo"><label for="raca">Raça</label><input id="raca" name="raca" maxlength="80" value="<%= c.raca || '' %>"></div>
+      <div class="campo"><label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+          <% for (const [k, v] of Object.entries(h.rotulos.categoria)) { %><option value="<%= k %>" <%= c.categoria === k ? 'selected' : '' %>><%= v %></option><% } %>
+        </select>
+        <p class="ajuda">"Ancestral" serve só para montar o pedigree e não aparece no site.</p>
+      </div>
+      <div class="campo"><label for="sexo">Sexo</label>
+        <select id="sexo" name="sexo"><option value="M" <%= c.sexo === 'M' ? 'selected' : '' %>>Macho</option><option value="F" <%= c.sexo === 'F' ? 'selected' : '' %>>Fêmea</option></select>
+      </div>
+      <div class="campo"><label for="status">Situação</label>
+        <select id="status" name="status">
+          <% for (const [k, v] of Object.entries(h.rotulos.status)) { %><option value="<%= k %>" <%= c.status === k ? 'selected' : '' %>><%= v %></option><% } %>
+        </select>
+      </div>
+      <div class="campo"><label for="pelagem">Pelagem</label><input id="pelagem" name="pelagem" maxlength="60" list="pelagens" value="<%= c.pelagem || '' %>">
+        <datalist id="pelagens"><% for (const p of ['Alazã','Baia','Castanha','Preta','Tordilha','Pampa','Tobiana','Rosilha','Lobuna','Pampa de preto','Pampa de castanho','Baio-amarilha']) { %><option value="<%= p %>"><% } %></datalist>
+      </div>
+      <div class="campo"><label for="nasc">Data de nascimento</label><input id="nasc" name="data_nascimento" type="date" value="<%= h.dataIso(c.data_nascimento) %>"></div>
+      <div class="campo"><label for="altura">Altura (cm)</label><input id="altura" name="altura_cm" type="number" inputmode="numeric" min="50" max="220" value="<%= c.altura_cm || '' %>"></div>
+      <div class="campo"><label for="marcha">Marcha</label>
+        <select id="marcha" name="marcha"><option value="">—</option>
+          <% for (const k of ['picada','batida','outra']) { %><option value="<%= k %>" <%= c.marcha === k ? 'selected' : '' %>><%= h.rotulos.marcha[k] %></option><% } %>
+        </select>
+      </div>
+      <div class="campo"><label for="linhagem">Linhagem</label><input id="linhagem" name="linhagem" maxlength="160" value="<%= c.linhagem || '' %>" placeholder="Ex.: Abaíba, Herdade, Angaí…"></div>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Genealogia</h2>
+    <p class="ajuda" style="margin-bottom:12px">Escolha o pai e a mãe entre os cavalos cadastrados. Se ainda não existirem, use "+ Novo" — eles ficam como ancestrais (só no pedigree). Os avós e bisavós são puxados automaticamente do cadastro de cada ancestral.</p>
+    <div class="form-grade">
+      <% for (const [campo, rotulo, sexo] of [['pai_id', 'Pai', 'M'], ['mae_id', 'Mãe', 'F']]) { %>
+        <div class="campo">
+          <label for="<%= campo %>"><%= rotulo %></label>
+          <div class="genealogia-campo">
+            <select id="<%= campo %>" name="<%= campo %>" data-genealogia>
+              <option value="">— não informado —</option>
+              <% for (const o of opcoes.filter((o) => o.sexo === sexo)) { %><option value="<%= o.id %>" <%= c[campo] === o.id ? 'selected' : '' %>><%= o.nome %><%= o.registro ? ` (${o.registro})` : '' %></option><% } %>
+            </select>
+            <button class="btn btn-contorno" type="button" data-novo-ancestral="<%= campo %>" data-sexo="<%= sexo %>">+ Novo</button>
+          </div>
+          <% if (c[campo]) { %><p class="ajuda"><a href="/admin/cavalos/<%= c[campo] %>">Editar <%= rotulo.toLowerCase() %> (e os avós) →</a></p><% } %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Venda</h2>
+    <div class="form-grade">
+      <div class="campo"><label for="preco">Preço (R$)</label><input id="preco" name="preco" inputmode="decimal" value="<%= c.preco ? String(c.preco).replace('.', ',') : '' %>" placeholder="Deixe vazio para &quot;sob consulta&quot;">
+        <p class="ajuda">Só aparece quando a situação é "À venda".</p></div>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Cobertura / sêmen</h2>
+    <label class="check"><input type="checkbox" name="cobertura_disponivel" value="1" <%= c.cobertura_disponivel ? 'checked' : '' %>> Oferecer cobertura deste garanhão no site</label>
+    <div class="form-grade">
+      <div class="campo"><label for="cv">Valor da cobertura (R$)</label><input id="cv" name="cobertura_valor" inputmode="decimal" value="<%= c.cobertura_valor ? String(c.cobertura_valor).replace('.', ',') : '' %>" placeholder="Vazio = sob consulta"></div>
+      <div class="campo"><label for="ct">Temporada</label><input id="ct" name="cobertura_temporada" maxlength="120" value="<%= c.cobertura_temporada || '' %>" placeholder="Ex.: Temporada 2026/2027"></div>
+      <div class="campo inteiro">
+        <label>Modalidades</label>
+        <div class="checks">
+          <% for (const [k, v] of Object.entries(h.rotulos.modalidade)) { %>
+            <label class="check"><input type="checkbox" name="cobertura_modalidades" value="<%= k %>" <%= mods.includes(k) ? 'checked' : '' %>> <%= v %></label>
+          <% } %>
+        </div>
+      </div>
+      <div class="campo inteiro"><label for="cc">Condições</label><textarea id="cc" name="cobertura_condicoes" rows="3" placeholder="Parcelamento, envio de sêmen, garantia de prenhez…"><%= c.cobertura_condicoes || '' %></textarea></div>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Apresentação</h2>
+    <div class="campo"><label for="desc">Descrição</label><textarea id="desc" name="descricao" rows="7" placeholder="Conte sobre o animal: temperamento, marcha, conformação… (deixe uma linha em branco entre parágrafos)"><%= c.descricao || '' %></textarea></div>
+    <div class="campo"><label for="tit">Títulos e premiações</label><textarea id="tit" name="titulos" rows="4" placeholder="Um por linha. Ex.: Campeão Marcha Picada — Exposição de Ji-Paraná 2025"><%= c.titulos || '' %></textarea></div>
+  </section>
+
+  <section class="caixa">
+    <h2>Fotos e vídeo</h2>
+    <div class="campo">
+      <label for="fotos">Adicionar fotos</label>
+      <input id="fotos" name="fotos" type="file" accept="image/*" multiple data-previa="previa-fotos">
+      <p class="ajuda">Pode escolher várias de uma vez (até 20). Fotos do celular são reduzidas e otimizadas automaticamente.</p>
+      <div id="previa-fotos" class="checks" style="margin-top:8px"></div>
+    </div>
+    <div class="form-grade">
+      <div class="campo"><label for="yt">Link do vídeo no YouTube</label><input id="yt" name="video_url" type="url" inputmode="url" value="<%= c.video_url || '' %>" placeholder="https://youtube.com/watch?v=…">
+        <p class="ajuda">Recomendado: carrega mais rápido no celular. Tem prioridade sobre o arquivo.</p></div>
+      <div class="campo"><label for="video">Ou enviar arquivo de vídeo (MP4/MOV, até 80 MB)</label><input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm">
+        <% if (c.video_arquivo) { %>
+          <p class="ajuda">Vídeo atual: <a href="/uploads/videos/<%= c.video_arquivo %>" target="_blank" rel="noopener"><%= c.video_arquivo %></a></p>
+          <label class="check"><input type="checkbox" name="remover_video" value="1"> Remover vídeo atual</label>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="caixa">
+    <h2>Publicação</h2>
+    <div class="checks">
+      <label class="check"><input type="checkbox" name="visivel" value="1" <%= c.visivel ? 'checked' : '' %>> Mostrar no site</label>
+      <label class="check"><input type="checkbox" name="destaque" value="1" <%= c.destaque ? 'checked' : '' %>> Destaque na página inicial</label>
+    </div>
+  </section>
+
+  <div class="barra-salvar">
+    <button class="btn btn-escuro" type="submit">Salvar</button>
+    <% if (novo) { %><button class="btn btn-contorno" type="submit" name="depois" value="novo">Salvar e cadastrar outro</button><% } %>
+    <span class="ajuda" data-aviso-envio hidden>Enviando… (fotos e vídeos podem demorar um pouco)</span>
+  </div>
+</form>
+
+<% if (!novo) { %>
+  <section class="caixa" id="fotos-cadastradas" style="margin-top:18px">
+    <h2 id="fotos">Fotos cadastradas (<%= fotos.length %>)</h2>
+    <% if (fotos.length) { %>
+      <div class="fotos-adm">
+        <% fotos.forEach((f, i) => { %>
+          <div class="foto-adm <%= f.arquivo === c.foto_capa ? 'capa' : '' %>">
+            <img src="<%= h.img(f.arquivo, 'p') %>" alt="" loading="lazy">
+            <div class="acoes">
+              <% if (f.arquivo === c.foto_capa) { %><span class="etiqueta prenhe">Capa</span><% } else { %>
+                <form method="post" action="/admin/cavalos/<%= c.id %>/fotos/<%= f.id %>/capa"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit">★ Capa</button></form>
+              <% } %>
+              <% if (i > 0) { %><form method="post" action="/admin/cavalos/<%= c.id %>/fotos/<%= f.id %>/mover"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="direcao" value="esq"><button type="submit" aria-label="Mover para trás">←</button></form><% } %>
+              <% if (i < fotos.length - 1) { %><form method="post" action="/admin/cavalos/<%= c.id %>/fotos/<%= f.id %>/mover"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="direcao" value="dir"><button type="submit" aria-label="Mover para frente">→</button></form><% } %>
+              <form method="post" action="/admin/cavalos/<%= c.id %>/fotos/<%= f.id %>/excluir" data-confirmar="Excluir esta foto?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="perigo" type="submit">Excluir</button></form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="suave">Nenhuma foto ainda. Adicione no formulário acima.</p>
+    <% } %>
+  </section>
+
+  <section class="caixa">
+    <h2>Zona de perigo</h2>
+    <form method="post" action="/admin/cavalos/<%= c.id %>/excluir" data-confirmar="Excluir <%= c.nome %> definitivamente? As fotos também serão apagadas.">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-perigo" type="submit">Excluir cavalo</button>
+    </form>
+  </section>
+<% } %>
+
+<dialog id="dialogo-ancestral" data-csrf="<%= csrf %>">
+  <h2 style="font-family:inherit;font-weight:800;font-size:1.2rem;letter-spacing:0">Cadastrar ancestral</h2>
+  <p class="ajuda">Ele ficará disponível para escolher como pai ou mãe. Depois você pode editá-lo para informar os pais dele (avós deste cavalo).</p>
+  <input type="hidden" name="sexo">
+  <div class="campo"><label for="anc-nome">Nome</label><input id="anc-nome" name="nome" maxlength="120"></div>
+  <div class="campo"><label for="anc-reg">Registro (opcional)</label><input id="anc-reg" name="registro" maxlength="60"></div>
+  <p class="alerta-erro" data-erro style="background:none;border:0;padding:0"></p>
+  <div class="checks">
+    <button class="btn btn-escuro" type="button" data-salvar>Salvar</button>
+    <button class="btn btn-contorno" type="button" data-cancelar>Cancelar</button>
+  </div>
+</dialog>
+<%- include('../../partials/admin-rodape') %>

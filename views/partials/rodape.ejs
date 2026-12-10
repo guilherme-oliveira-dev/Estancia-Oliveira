@@ -1,0 +1,49 @@
+<% const whatsMsgR = typeof mensagemWhats !== 'undefined' ? mensagemWhats : `Olá! Vim pelo site da ${cfg.nome_haras} e gostaria de mais informações.`; %>
+  </main>
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape-grade">
+        <div>
+          <div class="rodape-marca">
+            <img src="/img/logo-240.png" alt="" width="56" height="56" loading="lazy">
+            <strong><%= cfg.nome_haras %></strong>
+          </div>
+          <p><%= cfg.slogan %></p>
+          <div class="redes">
+            <% if (cfg.instagram) { %><a href="https://instagram.com/<%= cfg.instagram %>" target="_blank" rel="noopener" aria-label="Instagram"><%- include('icone', { nome: 'instagram' }) %></a><% } %>
+            <% if (cfg.facebook) { %><a href="<%= cfg.facebook %>" target="_blank" rel="noopener" aria-label="Facebook"><%- include('icone', { nome: 'facebook' }) %></a><% } %>
+            <% if (cfg.youtube) { %><a href="<%= cfg.youtube %>" target="_blank" rel="noopener" aria-label="YouTube"><%- include('icone', { nome: 'youtube' }) %></a><% } %>
+            <% if (cfg.whatsapp) { %><a href="<%= h.whatsappLink(cfg.whatsapp, whatsMsgR) %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- include('icone', { nome: 'whatsapp' }) %></a><% } %>
+          </div>
+        </div>
+        <div>
+          <h3>Contato</h3>
+          <ul>
+            <% if (cfg.telefone) { %><li><a href="<%= h.telLink(cfg.telefone) %>"><%= cfg.telefone %></a></li><% } %>
+            <% if (cfg.email) { %><li><a href="mailto:<%= cfg.email %>"><%= cfg.email %></a></li><% } %>
+            <li><%= cfg.endereco %><br><%= cfg.cidade %></li>
+            <% if (cfg.maps_url) { %><li><a href="<%= cfg.maps_url %>" target="_blank" rel="noopener">Como chegar →</a></li><% } %>
+          </ul>
+        </div>
+        <div>
+          <h3>Navegue</h3>
+          <ul>
+            <li><a href="/garanhoes">Garanhões</a></li>
+            <li><a href="/matrizes">Matrizes</a></li>
+            <li><a href="/a-venda">Cavalos à venda</a></li>
+            <li><a href="/coberturas">Coberturas e sêmen</a></li>
+            <li><a href="/noticias">Notícias e eventos</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape-fim">
+        <span>© <%= new Date().getFullYear() %> <%= cfg.nome_haras %>. O Agro não para.</span>
+        <span><%= cfg.cidade %></span>
+      </div>
+    </div>
+  </footer>
+  <% if (cfg.whatsapp) { %>
+    <a class="whats-flutuante" href="<%= h.whatsappLink(cfg.whatsapp, whatsMsgR) %>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><%- include('icone', { nome: 'whatsapp' }) %></a>
+  <% } %>
+</body>
+</html>

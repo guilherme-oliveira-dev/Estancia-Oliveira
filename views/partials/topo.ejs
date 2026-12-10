@@ -1,0 +1,66 @@
+<%
+  const tituloPagina = titulo ? `${titulo} | ${cfg.nome_haras}` : `${cfg.nome_haras} — Mangalarga Marchador`;
+  const desc = typeof descricao !== 'undefined' && descricao ? descricao : cfg.slogan;
+  const og = typeof ogImagem !== 'undefined' && ogImagem ? ogImagem : '/img/og-default.jpg';
+  const whatsMsg = typeof mensagemWhats !== 'undefined' ? mensagemWhats : `Olá! Vim pelo site da ${cfg.nome_haras} e gostaria de mais informações.`;
+  const menu = [
+    ['/', 'Início'], ['/garanhoes', 'Garanhões'], ['/matrizes', 'Matrizes'], ['/potros', 'Potros'],
+    ['/a-venda', 'À venda'], ['/coberturas', 'Coberturas'], ['/noticias', 'Notícias'], ['/sobre', 'Sobre'], ['/contato', 'Contato'],
+  ];
+  const ativo = (href) => href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(href + '/');
+%><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= tituloPagina %></title>
+  <meta name="description" content="<%= desc %>">
+  <meta name="theme-color" content="#3b2a1a">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="canonical" href="<%= siteUrl + caminho %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= cfg.nome_haras %>">
+  <meta property="og:title" content="<%= tituloPagina %>">
+  <meta property="og:description" content="<%= desc %>">
+  <meta property="og:image" content="<%= siteUrl + og %>">
+  <meta property="og:url" content="<%= siteUrl + caminho %>">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/roadstore.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/tema.js"></script>
+  <script src="/js/site.js" defer></script>
+  <% if (typeof jsonLd !== 'undefined' && jsonLd) { %><script type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script><% } %>
+</head>
+<body class="<%= typeof classeBody !== 'undefined' ? classeBody : '' %>">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="container topo-interno">
+      <a class="marca" href="/" aria-label="<%= cfg.nome_haras %> — página inicial">
+        <img src="/img/logo-240.png" alt="" width="46" height="46">
+        <span><%= cfg.nome_haras.toUpperCase() %></span>
+      </a>
+      <div class="topo-acoes">
+        <nav class="menu" id="menu" aria-label="Menu principal">
+          <ul>
+            <% for (const [href, rotulo] of menu) { %>
+              <li<% if (href === '/') { %> class="so-movel"<% } %>><a href="<%= href %>"<% if (ativo(href)) { %> aria-current="page"<% } %>><%= rotulo %></a></li>
+            <% } %>
+            <% if (cfg.whatsapp) { %>
+              <li><a class="btn btn-whats" href="<%= h.whatsappLink(cfg.whatsapp, whatsMsg) %>" target="_blank" rel="noopener"><%- include('icone', { nome: 'whatsapp' }) %> WhatsApp</a></li>
+            <% } %>
+          </ul>
+        </nav>
+        <button class="icone-btn" type="button" id="btn-tema" aria-label="Alternar tema claro/escuro">
+          <%- include('icone', { nome: 'sol', classe: 'icone-sol' }) %><%- include('icone', { nome: 'lua', classe: 'icone-lua' }) %>
+        </button>
+        <button class="icone-btn btn-menu" type="button" id="btn-menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+          <%- include('icone', { nome: 'menu' }) %>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="conteudo">

@@ -1,0 +1,47 @@
+<%
+  const itens = [
+    ['/admin', 'Painel', '📊'], ['/admin/cavalos', 'Cavalos', '🐎'], ['/admin/leads', 'Contatos e reservas', '📥'],
+    ['/admin/reproducao', 'Reprodução', '🧬'], ['/admin/noticias', 'Notícias', '📰'],
+    ['/admin/configuracoes', 'Configurações', '⚙️'], ['/admin/usuarios', 'Usuários', '👤'],
+  ];
+  const caminhoAtual = caminho.replace(/\/$/, '') || '/admin';
+  const ativoAdm = (href) => href === '/admin' ? caminhoAtual === '/admin' : caminhoAtual.startsWith(href);
+%><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3b2a1a">
+  <title><%= titulo %> · Painel <%= cfg.nome_haras %></title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/tema.js"></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body class="admin">
+<div class="adm">
+  <aside class="adm-lateral">
+    <div class="adm-lateral-topo">
+      <a class="marca" href="/admin"><img src="/img/logo-240.png" alt="" width="36" height="36"><span>PAINEL</span></a>
+      <button class="icone-btn" type="button" id="btn-adm-menu" aria-controls="adm-nav" aria-expanded="false" aria-label="Abrir menu"><%- include('icone', { nome: 'menu' }) %></button>
+    </div>
+    <nav class="adm-nav" id="adm-nav" aria-label="Menu do painel">
+      <% for (const [href, rotulo, emoji] of itens) { %>
+        <a href="<%= href %>"<% if (ativoAdm(href)) { %> aria-current="page"<% } %>><span aria-hidden="true"><%= emoji %></span> <%= rotulo %>
+          <% if (href === '/admin/leads' && typeof leadsNovos !== 'undefined' && leadsNovos) { %><span class="contador"><%= leadsNovos %></span><% } %>
+        </a>
+      <% } %>
+      <hr>
+      <a href="/" target="_blank" rel="noopener"><span aria-hidden="true">🌐</span> Ver o site</a>
+      <button type="button" id="btn-tema"><span aria-hidden="true">🌓</span> Alternar tema</button>
+      <form method="post" action="/admin/sair">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button type="submit"><span aria-hidden="true">🚪</span> Sair (<%= usuario.nome %>)</button>
+      </form>
+    </nav>
+  </aside>
+  <main class="adm-conteudo">
+    <% if (flash) { %><div class="alerta <%= flash.tipo === 'erro' ? 'alerta-erro' : 'alerta-ok' %>" role="status"><%= flash.texto %></div><% } %>

@@ -1,0 +1,27 @@
+<article class="card">
+  <div class="selos">
+    <% if (c.status === 'venda') { %><span class="selo selo-venda">À venda</span><% } %>
+    <% if (c.status === 'vendido') { %><span class="selo selo-vendido">Vendido</span><% } %>
+    <% if (c.cobertura_disponivel) { %><span class="selo selo-cobertura">Cobertura</span><% } %>
+  </div>
+  <div class="card-foto">
+    <img src="<%= h.img(c.foto_capa, 'p') %>" alt="<%= c.nome %>" loading="lazy" decoding="async" width="600" height="450">
+  </div>
+  <div class="card-corpo">
+    <h3><a href="/cavalos/<%= c.slug %>"><%= c.nome %></a></h3>
+    <p class="card-meta">
+      <%= h.rotulos.categoria[c.categoria] %><% if (c.pelagem) { %> · <%= c.pelagem %><% } %><% if (c.data_nascimento) { %> · <%= h.idade(c.data_nascimento) %><% } %>
+    </p>
+    <% if (c.marcha) { %><p class="card-meta"><%= h.rotulos.marcha[c.marcha] %></p><% } %>
+    <div class="card-rodape">
+      <% if (c.status === 'venda') { %>
+        <span class="preco"><%= c.preco ? h.moeda(c.preco) : 'Sob consulta' %></span>
+      <% } else if (c.cobertura_disponivel) { %>
+        <span class="preco"><%= c.cobertura_valor ? `Cobertura ${h.moeda(c.cobertura_valor)}` : 'Cobertura sob consulta' %></span>
+      <% } else { %>
+        <span></span>
+      <% } %>
+      <span aria-hidden="true">→</span>
+    </div>
+  </div>
+</article>

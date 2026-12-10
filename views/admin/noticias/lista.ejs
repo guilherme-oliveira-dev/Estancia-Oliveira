@@ -1,0 +1,20 @@
+<%- include('../../partials/admin-topo') %>
+<div class="adm-cabecalho">
+  <h1>Notícias e eventos</h1>
+  <div class="acoes"><a class="btn btn-ouro" href="/admin/noticias/nova">+ Nova notícia</a></div>
+</div>
+<section class="caixa">
+  <% if (lista.length) { %>
+    <ul class="lista-adm">
+      <% for (const n of lista) { %>
+        <li>
+          <img class="miniatura" src="<%= h.img(n.imagem, 'p') %>" alt="" loading="lazy">
+          <div class="info"><a href="/admin/noticias/<%= n.id %>"><strong><%= n.titulo %></strong></a>
+            <small><%= n.data_evento ? 'Evento em ' + h.data(n.data_evento) : 'Publicado em ' + h.data(n.criado_em) %></small></div>
+          <% if (!n.publicado) { %><span class="etiqueta oculto">Rascunho</span><% } %>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %><p class="suave">Nenhuma notícia. Divulgue exposições, leilões, premiações e nascimentos!</p><% } %>
+</section>
+<%- include('../../partials/admin-rodape') %>

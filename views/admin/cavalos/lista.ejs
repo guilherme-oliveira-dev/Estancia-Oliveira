@@ -1,0 +1,42 @@
+<%- include('../../partials/admin-topo') %>
+<div class="adm-cabecalho">
+  <h1>Cavalos</h1>
+  <div class="acoes"><a class="btn btn-ouro" href="/admin/cavalos/novo">+ Cadastrar cavalo</a></div>
+</div>
+
+<form class="filtros-adm" method="get">
+  <div class="busca"><label for="q">Buscar</label><input id="q" name="q" type="search" value="<%= f.q %>" placeholder="Nome ou registro"></div>
+  <div><label for="cat">Categoria</label>
+    <select id="cat" name="categoria"><option value="">Plantel (sem ancestrais)</option>
+      <% for (const [k, v] of Object.entries(h.rotulos.categoria)) { %><option value="<%= k %>" <%= f.categoria === k ? 'selected' : '' %>><%= v %></option><% } %>
+    </select></div>
+  <div><label for="st">Situação</label>
+    <select id="st" name="status"><option value="">Todas</option>
+      <% for (const [k, v] of Object.entries(h.rotulos.status)) { %><option value="<%= k %>" <%= f.status === k ? 'selected' : '' %>><%= v %></option><% } %>
+    </select></div>
+  <button class="btn btn-escuro" type="submit">Filtrar</button>
+</form>
+
+<section class="caixa">
+  <% if (lista.length) { %>
+    <ul class="lista-adm">
+      <% for (const c of lista) { %>
+        <li>
+          <img class="miniatura" src="<%= h.img(c.foto_capa, 'p') %>" alt="" loading="lazy">
+          <div class="info">
+            <a href="/admin/cavalos/<%= c.id %>"><strong><%= c.nome %></strong></a>
+            <small>
+              <%= h.rotulos.categoria[c.categoria] %><% if (c.registro) { %> · Reg. <%= c.registro %><% } %>
+              <% if (c.pai_nome || c.mae_nome) { %> · <%= c.pai_nome || '?' %> × <%= c.mae_nome || '?' %><% } %>
+            </small>
+          </div>
+          <% if (!c.visivel) { %><span class="etiqueta oculto">Oculto</span><% } %>
+          <% if (c.status !== 'plantel') { %><span class="etiqueta <%= c.status %>"><%= h.rotulos.status[c.status] %></span><% } %>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="suave">Nenhum cavalo encontrado.</p>
+  <% } %>
+</section>
+<%- include('../../partials/admin-rodape') %>

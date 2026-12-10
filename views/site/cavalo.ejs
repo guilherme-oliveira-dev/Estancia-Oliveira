@@ -1,0 +1,180 @@
+<%
+  const c = cavalo;
+  const fotosLista = fotos.length ? fotos : (c.foto_capa ? [{ arquivo: c.foto_capa }] : []);
+  const capa = fotosLista.find((f) => f.arquivo === c.foto_capa) || fotosLista[0];
+  const ordenadas = capa ? [capa, ...fotosLista.filter((f) => f !== capa)] : [];
+  const yt = h.youtubeEmbed(c.video_url);
+  const assunto = c.status === 'venda' ? 'tenho interesse em comprar' : c.cobertura_disponivel ? 'gostaria de informações sobre cobertura com' : 'gostaria de mais informações sobre';
+  const msgWhats = `Olá! Vi no site da ${cfg.nome_haras} e ${assunto} o ${h.rotulos.categoria[c.categoria].toLowerCase()} ${c.nome}. ${siteUrl}/cavalos/${c.slug}`;
+  const ficha = [
+    ['Categoria', h.rotulos.categoria[c.categoria]],
+    ['Sexo', h.rotulos.sexo[c.sexo]],
+    ['Raça', c.raca],
+    ['Pelagem', c.pelagem],
+    ['Idade', h.idade(c.data_nascimento)],
+    ['Nascimento', h.data(c.data_nascimento)],
+    ['Altura', c.altura_cm ? `${(c.altura_cm / 100).toFixed(2).replace('.', ',')} m` : ''],
+    ['Marcha', c.marcha ? h.rotulos.marcha[c.marcha].replace('Marcha ', '') : ''],
+    ['Registro', c.registro],
+    ['Linhagem', c.linhagem],
+  ].filter(([, v]) => v);
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'Product', name: c.nome,
+    description: h.limitar(c.descricao || '', 300) || undefined,
+    image: capa ? siteUrl + h.img(capa.arquivo) : undefined,
+    brand: { '@type': 'Organization', name: cfg.nome_haras },
+    offers: c.status === 'venda' && c.preco ? { '@type': 'Offer', price: Number(c.preco), priceCurrency: 'BRL', availability: 'https://schema.org/InStock' } : undefined,
+  };
+%>
+<%- include('../partials/topo', { mensagemWhats: msgWhats, classeBody: 'tem-barra', jsonLd }) %>
+
+<section class="cabecalho-pagina">
+  <div class="container">
+    <div class="trilha"><a href="/">Início</a> / <a href="/<%= { garanhao: 'garanhoes', matriz: 'matrizes', potro: 'potros' }[c.categoria] || 'cavalos' %>"><%= h.rotulos.categoriaPlural[c.categoria] || 'Cavalos' %></a></div>
+    <h1><%= c.nome %></h1>
+    <p><%= h.rotulos.categoria[c.categoria] %> <%= c.raca %><% if (c.status !== 'plantel') { %> · <strong><%= h.rotulos.status[c.status] %></strong><% } %></p>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container cavalo-topo">
+    <div>
+      <% if (ordenadas.length) { %>
+        <div class="galeria" data-galeria>
+          <div class="galeria-principal">
+            <img src="<%= h.img(ordenadas[0].arquivo) %>" alt="<%= c.nome %>" data-principal width="1600" height="1200" fetchpriority="high">
+            <button type="button" data-ampliar aria-label="Ampliar foto"></button>
+          </div>
+          <% if (ordenadas.length > 1) { %>
+            <div class="miniaturas" role="list">
+              <% ordenadas.forEach((f, i) => { %>
+                <button type="button" role="listitem" data-foto="<%= h.img(f.arquivo) %>" aria-label="Foto <%= i + 1 %>"<% if (!i) { %> aria-current="true"<% } %>>
+                  <img src="<%= h.img(f.arquivo, 'p') %>" alt="" loading="lazy" width="84" height="64">
+                </button>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="galeria-principal"><img src="/img/sem-foto.svg" alt="Sem foto"></div>
+      <% } %>
+    </div>
+
+    <aside>
+      <div class="painel-compra">
+        <% if (c.status === 'venda') { %>
+          <span class="sobretitulo">À venda</span>
+          <div class="valor-grande"><%= c.preco ? h.moeda(c.preco) : 'Sob consulta' %></div>
+        <% } else if (c.status === 'vendido') { %>
+          <span class="sobretitulo">Vendido</span>
+          <p>Este animal já foi vendido. Veja outros <a href="/a-venda">cavalos à venda</a>.</p>
+        <% } %>
+        <% if (c.cobertura_disponivel) { %>
+          <span class="sobretitulo">Cobertura <%= c.cobertura_temporada ? '· ' + c.cobertura_temporada : '' %></span>
+          <div class="valor-grande"><%= c.cobertura_valor ? h.moeda(c.cobertura_valor) : 'Sob consulta' %></div>
+          <% if (modalidades.length) { %><p class="suave"><%= modalidades.map((m) => h.rotulos.modalidade[m]).join(' · ') %></p><% } %>
+        <% } %>
+
+        <ul class="ficha">
+          <% for (const [rotulo, valor] of ficha) { %><li><span><%= rotulo %></span><strong><%= valor %></strong></li><% } %>
+        </ul>
+
+        <% if (cfg.whatsapp) { %>
+          <a class="btn btn-whats" href="<%= h.whatsappLink(cfg.whatsapp, msgWhats) %>" target="_blank" rel="noopener"><%- include('../partials/icone', { nome: 'whatsapp' }) %> Falar no WhatsApp</a>
+        <% } %>
+        <% if (c.cobertura_disponivel) { %>
+          <a class="btn btn-ouro" href="/coberturas?garanhao=<%= c.id %>#formulario">Reservar cobertura</a>
+        <% } %>
+        <button class="btn btn-contorno" type="button" data-compartilhar data-titulo="<%= c.nome %> — <%= cfg.nome_haras %>"><%- include('../partials/icone', { nome: 'compartilhar' }) %> Compartilhar</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<% if (c.descricao || c.titulos) { %>
+<section class="secao secao-alt">
+  <div class="container <%= c.descricao && c.titulos ? 'duas-colunas' : '' %>" style="align-items:start">
+    <% if (c.descricao) { %>
+      <div class="texto-longo">
+        <h2>Sobre <%= c.nome %></h2>
+        <% for (const p of h.paragrafos(c.descricao)) { %><p><%= p %></p><% } %>
+      </div>
+    <% } %>
+    <% if (c.titulos) { %>
+      <div>
+        <h2>Títulos e premiações</h2>
+        <ul>
+          <% for (const t of c.titulos.split('\n').map((s) => s.trim()).filter(Boolean)) { %><li><%= t %></li><% } %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<% if (yt || c.video_arquivo) { %>
+<section class="secao">
+  <div class="container">
+    <h2>Veja <%= c.nome.split(' ')[0] %> em ação</h2>
+    <% if (yt) { %>
+      <div class="video-moldura yt"><iframe src="<%= yt %>" title="Vídeo de <%= c.nome %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <% } else { %>
+      <div class="video-moldura">
+        <video controls playsinline preload="none" poster="/uploads/videos/<%= c.video_arquivo.replace(/\.[a-z0-9]+$/i, '.webp') %>">
+          <source src="/uploads/videos/<%= c.video_arquivo %>" type="<%= c.video_arquivo.endsWith('.webm') ? 'video/webm' : 'video/mp4' %>">
+          Seu navegador não suporta vídeo.
+        </video>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
+<% if (arvore.pai || arvore.mae) { %>
+<section class="secao <%= (yt || c.video_arquivo) ? 'secao-alt' : '' %>" id="pedigree">
+  <div class="container">
+    <div class="secao-cabecalho"><div><span class="sobretitulo">Pedigree</span><h2>Genealogia</h2></div></div>
+    <%- include('../partials/arvore', { arvore }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (filhos.length) { %>
+<section class="secao">
+  <div class="container">
+    <div class="secao-cabecalho"><div><span class="sobretitulo">Produtos</span><h2>Filhos de <%= c.nome %></h2></div></div>
+    <div class="grade">
+      <% for (const f of filhos) { %><%- include('../partials/card-cavalo', { c: f }) %><% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="secao secao-alt">
+  <div class="container" style="max-width:760px">
+    <%- include('../partials/form-lead', {
+      tipo: 'interesse', voltar: '/cavalos/' + c.slug,
+      tituloForm: c.status === 'venda' ? 'Tenho interesse neste animal' : 'Quero mais informações',
+      mensagemPadrao: '',
+    }) %>
+  </div>
+</section>
+
+<div class="barra-acao">
+  <% if (cfg.whatsapp) { %><a class="btn btn-whats" href="<%= h.whatsappLink(cfg.whatsapp, msgWhats) %>" target="_blank" rel="noopener"><%- include('../partials/icone', { nome: 'whatsapp' }) %> WhatsApp</a><% } %>
+  <% if (c.cobertura_disponivel) { %>
+    <a class="btn btn-ouro" href="/coberturas?garanhao=<%= c.id %>#formulario">Reservar</a>
+  <% } else { %>
+    <a class="btn btn-escuro" href="#formulario">Tenho interesse</a>
+  <% } %>
+</div>
+
+<div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Fotos ampliadas">
+  <img alt="" data-lb-img>
+  <button class="fechar" type="button" data-lb-fechar aria-label="Fechar">×</button>
+  <button class="ant" type="button" data-lb-ant aria-label="Foto anterior">‹</button>
+  <button class="prox" type="button" data-lb-prox aria-label="Próxima foto">›</button>
+  <div class="contador" data-lb-contador></div>
+</div>
+
+<%- include('../partials/rodape', { mensagemWhats: msgWhats }) %>

@@ -1,0 +1,41 @@
+<%- include('../../partials/admin-topo') %>
+<% const l = lead; const tel = l.telefone ? (l.telefone.replace(/\D/g, '').length <= 11 ? '55' + l.telefone : l.telefone) : ''; %>
+<div class="adm-cabecalho">
+  <h1><%= l.nome %></h1>
+  <div class="acoes"><a class="btn btn-contorno btn-pequeno" href="/admin/leads">← Voltar</a></div>
+</div>
+<div class="grade-2">
+  <section class="caixa detalhe-lead">
+    <h2><%= h.rotulos.leadTipo[l.tipo] %> · <%= h.data(l.criado_em) %> <%= String(l.criado_em).slice(11, 16) %></h2>
+    <dl>
+      <% if (l.cavalo_nome) { %><dt>Cavalo</dt><dd><a href="/cavalos/<%= l.cavalo_slug %>" target="_blank" rel="noopener"><%= l.cavalo_nome %></a></dd><% } %>
+      <% if (l.telefone) { %><dt>Telefone</dt><dd><%= l.telefone %></dd><% } %>
+      <% if (l.email) { %><dt>E-mail</dt><dd><a href="mailto:<%= l.email %>"><%= l.email %></a></dd><% } %>
+      <% if (l.cidade) { %><dt>Cidade</dt><dd><%= l.cidade %></dd><% } %>
+      <% if (l.egua_nome || l.egua_registro) { %><dt>Égua</dt><dd><%= l.egua_nome || '' %> <%= l.egua_registro ? `(Reg. ${l.egua_registro})` : '' %></dd><% } %>
+      <% if (l.modalidade) { %><dt>Modalidade</dt><dd><%= h.rotulos.modalidade[l.modalidade] %></dd><% } %>
+      <% if (l.mensagem) { %><dt>Mensagem</dt><dd><%= l.mensagem %></dd><% } %>
+    </dl>
+    <div class="checks" style="margin-top:16px">
+      <% if (tel) { %><a class="btn btn-whats" href="<%= h.whatsappLink(tel, `Olá ${l.nome.split(' ')[0]}! Aqui é da ${cfg.nome_haras}, recebemos seu contato pelo site.`) %>" target="_blank" rel="noopener"><%- include('../../partials/icone', { nome: 'whatsapp' }) %> Responder no WhatsApp</a><% } %>
+      <% if (l.email) { %><a class="btn btn-contorno" href="mailto:<%= l.email %>?subject=<%= encodeURIComponent(cfg.nome_haras) %>">Responder por e-mail</a><% } %>
+    </div>
+  </section>
+  <section class="caixa">
+    <h2>Acompanhamento</h2>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="campo"><label for="status">Situação</label>
+        <select id="status" name="status">
+          <% for (const [k, v] of Object.entries(h.rotulos.leadStatus)) { %><option value="<%= k %>" <%= l.status === k ? 'selected' : '' %>><%= v %></option><% } %>
+        </select></div>
+      <div class="campo"><label for="obs">Anotações internas</label><textarea id="obs" name="observacoes" rows="6"><%= l.observacoes || '' %></textarea></div>
+      <button class="btn btn-escuro" type="submit">Salvar</button>
+    </form>
+    <form method="post" action="/admin/leads/<%= l.id %>/excluir" data-confirmar="Excluir este contato?" style="margin-top:12px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="link-perigo" type="submit">Excluir contato</button>
+    </form>
+  </section>
+</div>
+<%- include('../../partials/admin-rodape') %>

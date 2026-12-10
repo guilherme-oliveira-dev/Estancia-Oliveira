@@ -1,0 +1,37 @@
+<%- include('../partials/topo') %>
+<section class="cabecalho-pagina">
+  <div class="container"><h1>Sobre o haras</h1><p><%= cfg.cidade %></p></div>
+</section>
+<section class="secao">
+  <div class="container duas-colunas" style="align-items:start">
+    <div class="texto-longo">
+      <% for (const p of h.paragrafos(cfg.sobre_texto)) { %><p><%= p %></p><% } %>
+    </div>
+    <img class="foto-arredondada" src="/img/paisagem.webp" alt="Paisagem da Estância Oliveira" loading="lazy" width="1920" height="1080">
+  </div>
+</section>
+<section class="secao secao-alt">
+  <div class="container">
+    <span class="sobretitulo">Estrutura</span>
+    <h2>Nossa estrutura</h2>
+    <div class="texto-longo"><% for (const p of h.paragrafos(cfg.estrutura_texto)) { %><p><%= p %></p><% } %></div>
+    <div class="diferenciais" style="margin-top:16px">
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🏠</span><strong>Baias</strong><p class="suave">Ambiente arejado e seguro.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🌾</span><strong>Piquetes</strong><p class="suave">Pastagem para manejo e descanso.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">⭕</span><strong>Redondel</strong><p class="suave">Doma e treinamento da marcha.</p></div>
+      <div class="diferencial"><span class="emoji" aria-hidden="true">🩺</span><strong>Veterinário</strong><p class="suave">Acompanhamento reprodutivo e sanitário.</p></div>
+    </div>
+  </div>
+</section>
+<section class="secao">
+  <div class="container">
+    <div class="chamada">
+      <div><h2>Agende sua visita</h2><p><%= cfg.endereco %> — <%= cfg.cidade %></p></div>
+      <div class="hero-acoes">
+        <% if (cfg.whatsapp) { %><a class="btn btn-whats" href="<%= h.whatsappLink(cfg.whatsapp, 'Olá! Gostaria de agendar uma visita.') %>" target="_blank" rel="noopener"><%- include('../partials/icone', { nome: 'whatsapp' }) %> WhatsApp</a><% } %>
+        <% if (cfg.maps_url) { %><a class="btn btn-claro" href="<%= cfg.maps_url %>" target="_blank" rel="noopener">Como chegar</a><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/rodape') %>
